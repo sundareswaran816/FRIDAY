@@ -1,0 +1,66 @@
+# F.R.I.D.A.Y. configuration
+# Everything here is local. No API keys are required, and nothing leaves your PC.
+
+[server]
+host = "127.0.0.1"        # keep this on loopback; the HUD and API are unauthenticated
+port = 8765
+open_browser = true
+
+[identity]
+name = "F.R.I.D.A.Y."
+wake_words = ["friday", "hey friday", "friday are you there"]
+
+[llm]
+# Any OpenAI-compatible server reachable on localhost works:
+#   Ollama      -> http://127.0.0.1:11434/v1   (default)
+#   LM Studio   -> http://127.0.0.1:1234/v1
+#   llama.cpp   -> http://127.0.0.1:8080/v1
+base_url = "http://127.0.0.1:11434/v1"
+model = "qwen2.5:3b-instruct"
+# If the preferred model isn't installed, FRIDAY picks the first of these that is.
+fallbacks = [
+    "qwen2.5:3b-instruct",
+    "qwen2.5:1.5b-instruct",
+    "llama3.2:3b",
+    "qwen2.5:7b-instruct",
+    "llama3.2:1b",
+    "qwen2.5:0.5b-instruct",
+    "phi3:mini",
+    "mistral:7b-instruct",
+]
+api_key = "ollama"        # ignored by Ollama; set if your local server needs one
+temperature = 0.6
+max_tokens = 400
+history_turns = 8
+timeout_seconds = 60.0
+# Refuse non-loopback LLM endpoints unless you explicitly opt in.
+allow_remote_llm = false
+
+[voice]
+# auto  -> XTTS Irish clone (if installed + reference recorded) -> Piper -> browser voice
+# piper -> fast local neural TTS (default voice: en_GB-cori-high)
+# xtts  -> offline zero-shot voice cloning from your Irish reference clip (see docs/VOICE.md)
+# edge  -> online en-IE neural voice via edge-tts (NOT offline; also needs allow_online_fallback)
+# browser -> use the browser's built-in speechSynthesis
+engine = "auto"
+speed = 1.0
+piper_voice = "en_GB-cori-high"
+xtts_reference = "models/voices/friday_irish_reference.wav"
+edge_voice = "en-IE-EmilyNeural"
+allow_online_fallback = false
+
+[stt]
+# faster-whisper model (downloaded once, then fully offline)
+model = "base.en"
+device = "cpu"
+compute_type = "int8"
+language = "en"
+
+[wake]
+enabled_default = false
+
+[skills]
+# Online skills (weather forecast) are off by default - FRIDAY is offline-first.
+online = false
+weather_city = "Dublin"
+weather_timeout_seconds = 6.0

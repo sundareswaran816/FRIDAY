@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050b18">
+  <title>F.R.I.D.A.Y. — Local Assistant</title>
+  <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/friday.css">
+</head>
+<body>
+  <!-- Boot overlay -->
+  <div id="boot" class="boot" aria-hidden="true">
+    <div class="boot-inner">
+      <div class="boot-hex">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 54 19v26L32 58 10 45V19Z"/></svg>
+      </div>
+      <h1 class="boot-title">F.R.I.D.A.Y.</h1>
+      <p class="boot-sub">Female Replacement Intelligent Digital Assistant Youth</p>
+      <ul class="boot-log" id="boot-log">
+        <li>LOCAL CORE &mdash; online</li>
+        <li>BRAIN LINK &mdash; checking local server</li>
+        <li>EARS &mdash; faster-whisper</li>
+        <li>VOICE &mdash; loading voice profile</li>
+        <li>HUD &mdash; ready</li>
+      </ul>
+      <div class="boot-bar"><span></span></div>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 6 54 19v26L32 58 10 45V19Z"/>
+          <path d="M25 44V21h12M25 32h10"/>
+          <circle cx="46" cy="19" r="4"/>
+        </svg>
+        <div class="brand-text">
+          <h1>F.R.I.D.A.Y.</h1>
+          <p>Local secretary &middot; offline-first</p>
+        </div>
+        <span class="clock" id="clock" aria-live="off">--:--:--</span>
+      </div>
+
+      <div class="pills" aria-label="System status">
+        <span class="pill" id="pill-net" data-state="off"><i></i><span>LINK</span><b>connecting</b></span>
+        <span class="pill" id="pill-brain" data-state="off"><i></i><span>BRAIN</span><b>checking</b></span>
+        <span class="pill" id="pill-voice" data-state="off"><i></i><span>VOICE</span><b>checking</b></span>
+        <span class="pill" id="pill-ears" data-state="off"><i></i><span>EARS</span><b>checking</b></span>
+        <span class="pill static" title="Weather is the only online skill, and it is off unless enabled in config/friday.toml"><i></i><span>MODE</span><b id="pill-mode">OFFLINE-FIRST</b></span>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-drawer" class="btn ghost" type="button" title="Memories, notes and reminders">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Memory</span>
+        </button>
+        <button id="btn-settings" class="btn ghost" type="button" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Settings</span>
+        </button>
+        <button id="btn-clear" class="btn ghost danger" type="button" title="Clear conversation history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Clear</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="hud">
+      <!-- Left: vitals -->
+      <aside class="panel vitals" aria-label="System vitals">
+        <section class="block">
+          <h2 class="block-title"><span>System Vitals</span><em id="vitals-stamp">--</em></h2>
+          <div class="meter" data-key="cpu">
+            <div class="meter-head"><span>CPU</span><b id="cpu-val">--%</b></div>
+            <div class="bar"><span id="cpu-bar"></span></div>
+          </div>
+          <div class="meter" data-key="mem">
+            <div class="meter-head"><span>Memory</span><b id="mem-val">--%</b></div>
+            <div class="bar"><span id="mem-bar"></span></div>
+          </div>
+          <div class="meter" data-key="disk">
+            <div class="meter-head"><span>Disk (C:)</span><b id="disk-val">--%</b></div>
+            <div class="bar"><span id="disk-bar"></span></div>
+          </div>
+          <div class="meter" data-key="battery">
+            <div class="meter-head"><span>Battery</span><b id="battery-val">n/a</b></div>
+            <div class="bar"><span id="battery-bar"></span></div>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="block-title"><span>Core Modules</span><em>FRIDAY://</em></h2>
+          <ul class="modules">
+            <li class="module" id="mod-brain" data-state="off">
+              <span class="dot"></span>
+              <div><b>BRAIN</b><small id="mod-brain-detail">No local LLM reachable</small></div>
+              <span class="tag" id="mod-brain-tag">offline</span>
+            </li>
+            <li class="module" id="mod-voice" data-state="off">
+              <span class="dot"></span>
+              <div><b>VOICE</b><small id="mod-voice-detail">Checking voice engine</small></div>
+              <span class="tag" id="mod-voice-tag">--</span>
+            </li>
+            <li class="module" id="mod-ears" data-state="off">
+              <span class="dot"></span>
+              <div><b>EARS</b><small id="mod-ears-detail">Checking speech recogniser</small></div>
+              <span class="tag" id="mod-ears-tag">--</span>
+            </li>
+            <li class="module" id="mod-memory" data-state="on">
+              <span class="dot"></span>
+              <div><b>MEMORY</b><small id="mod-memory-detail">0 facts &middot; 0 notes &middot; 0 reminders</small></div>
+              <span class="tag" id="mod-memory-tag">local</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="block grow">
+          <h2 class="block-title"><span>Voice Profile</span><em id="voice-mode-tag">--</em></h2>
+          <div class="voice-card">
+            <div class="voice-readout" id="voice-readout">Awaiting voice engine&hellip;</div>
+            <p class="voice-note" id="voice-note"></p>
+            <p class="voice-note reason" id="voice-reason"></p>
+          </div>
+        </section>
+
+        <section class="block tips">
+          <h2 class="block-title"><span>Try Saying</span></h2>
+          <div class="chips" id="chips">
+            <button type="button" data-say="Friday, what time is it?">What time is it?</button>
+            <button type="button" data-say="Remind me in 10 minutes to check the oven">Remind me in 10 minutes&hellip;</button>
+            <button type="button" data-say="system status">System status</button>
+            <button type="button" data-say="what's 15% of 240">15% of 240</button>
+            <button type="button" data-say="take a note: Buy milk">Take a note</button>
+            <button type="button" data-say="help">Help</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center: avatar stage -->
+      <section class="stage" aria-label="F.R.I.D.A.Y. avatar">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="holo" id="holo" data-phase="idle">
+          <div class="ring ring-outer" aria-hidden="true"></div>
+          <div class="ring ring-mid" aria-hidden="true"></div>
+          <div class="ring ring-inner" aria-hidden="true"></div>
+          <div class="arc arc-a" aria-hidden="true"></div>
+          <div class="arc arc-b" aria-hidden="true"></div>
+          <div class="hex-frame">
+            <div class="avatar-wrap">
+              <img id="avatar" src="/static/assets/friday-avatar.png" alt="F.R.I.D.A.Y. holographic avatar" draggable="false">
+              <div class="scan" aria-hidden="true"></div>
+              <div class="sheen" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="holo-tag top">F.R.I.D.A.Y.</div>
+          <div class="holo-tag bottom" id="holo-sub">v0.1.0 &middot; local core</div>
+        </div>
+
+        <div class="wave-wrap" aria-hidden="true">
+          <canvas id="waveform"></canvas>
+        </div>
+
+        <div class="phase" id="phase" data-phase="idle">
+          <span class="phase-dot"></span>
+          <span id="phase-text">STANDBY</span>
+          <span class="phase-hint" id="phase-hint">Tap the mic or type below</span>
+        </div>
+      </section>
+
+      <!-- Right: chat log -->
+      <aside class="panel chat-panel" aria-label="Conversation">
+        <div class="chat-head">
+          <div>
+            <h2>Transmission Log</h2>
+            <p id="chat-meta">0 messages &middot; local only</p>
+          </div>
+          <span class="live-badge" id="live-badge" data-state="off"><i></i>OFFLINE</span>
+        </div>
+        <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Chat messages"></div>
+        <div class="chat-foot">
+          <span id="typing-hint">Say &ldquo;Friday&rdquo; with wake mode on, or just type.</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom dock -->
+    <footer class="dock">
+      <button id="btn-mic" class="mic-btn" type="button" title="Push to talk (click to start, click again to send)" aria-label="Push to talk" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+      </button>
+
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-input" type="text" maxlength="4000" placeholder="Ask F.R.I.D.A.Y. anything&hellip; (instant skills work offline)" aria-label="Message F.R.I.D.A.Y." />
+        <button id="btn-send" class="send-btn" type="submit" title="Send (Enter)" aria-label="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7Z"/><path d="m12 13 8-9"/></svg>
+        </button>
+      </form>
+
+      <div class="dock-actions">
+        <button id="btn-mute" class="dock-btn" type="button" title="Mute voice replies" aria-pressed="false">
+          <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>
+          <span>Voice</span>
+        </button>
+        <button id="btn-wake" class="dock-btn" type="button" title="Always listen for the wake word &ldquo;Friday&rdquo;" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M7 12a5 5 0 0 1 10 0"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12v8"/></svg>
+          <span>Wake</span>
+        </button>
+        <button id="btn-stop" class="dock-btn" type="button" title="Stop speaking / cancel (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span>Stop</span>
+        </button>
+      </div>
+      <span class="rec-pill" id="rec-pill" hidden><i></i>LISTENING <b id="rec-time">0.0s</b></span>
+    </footer>
+  </div>
+
+  <!-- Memory drawer -->
+  <div id="drawer-backdrop" class="backdrop" hidden></div>
+  <aside id="drawer" class="drawer" aria-label="Memory drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2>Memory Drawer</h2>
+        <p>Everything stays in a local SQLite file.</p>
+      </div>
+      <button id="drawer-close" class="icon-btn" type="button" aria-label="Close drawer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="memories" role="tab" aria-selected="true">Memories <b id="tab-count-memories">0</b></button>
+      <button class="tab" data-tab="notes" role="tab" aria-selected="false">Notes <b id="tab-count-notes">0</b></button>
+      <button class="tab" data-tab="reminders" role="tab" aria-selected="false">Reminders <b id="tab-count-reminders">0</b></button>
+    </div>
+    <form id="drawer-add" class="drawer-add">
+      <input id="drawer-input" type="text" maxlength="1000" placeholder="Add a memory&hellip;" aria-label="Add item">
+      <button type="submit" class="btn primary">Add</button>
+    </form>
+    <div id="drawer-list" class="drawer-list"></div>
+  </aside>
+
+  <!-- Settings dialog -->
+  <dialog id="settings" class="settings" aria-label="Settings">
+    <form method="dialog" id="settings-form">
+      <div class="settings-head">
+        <div>
+          <h2>Settings</h2>
+          <p>Stored in this browser only. Everything is local.</p>
+        </div>
+        <button class="icon-btn" type="button" id="settings-close" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <fieldset>
+        <legend>Voice &amp; speech</legend>
+        <label class="switch-row">
+          <span><b>Speak replies aloud</b><small>Uses the local neural voice (or the browser voice in browser mode).</small></span>
+          <input type="checkbox" id="set-speak" checked>
+        </label>
+        <label class="field">
+          <span>Browser voice fallback</span>
+          <select id="set-browser-voice"><option value="">Auto (prefer Irish, then British English)</option></select>
+        </label>
+        <div class="field-grid">
+          <label class="field"><span>Browser speaking rate <output id="out-rate">1.00</output></span><input type="range" id="set-rate" min="0.7" max="1.4" step="0.05" value="1"></label>
+          <label class="field"><span>Browser pitch <output id="out-pitch">1.00</output></span><input type="range" id="set-pitch" min="0.7" max="1.3" step="0.05" value="1"></label>
+        </div>
+        <p class="hint" id="voice-engine-hint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Wake mode &amp; ears</legend>
+        <label class="switch-row">
+          <span><b>Wake mode on at startup</b><small>Keeps the mic open and waits for &ldquo;Friday&rdquo; followed by a command. Off by default.</small></span>
+          <input type="checkbox" id="set-wake-default">
+        </label>
+        <div class="field-grid">
+          <label class="field"><span>Voice sensitivity <output id="out-vad">0.022</output></span><input type="range" id="set-vad" min="0.006" max="0.06" step="0.002" value="0.022"></label>
+          <label class="field"><span>Silence before send <output id="out-silence">0.9s</output></span><input type="range" id="set-silence" min="0.5" max="2" step="0.1" value="0.9"></label>
+        </div>
+        <p class="hint">Wake mode listens on this device only and sends short clips to your local faster-whisper model. Lower the threshold if it misses you; raise it in a noisy room.</p>
+      </fieldset>
+
+      <div class="settings-actions">
+        <button type="button" class="btn ghost" id="settings-reset">Reset defaults</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" id="settings-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="settings-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/static/js/friday.js" defer></script>
+</body>
+</html>

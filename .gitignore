@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Runtime data (local only - never commit)
+data/
+logs/
+*.log
+.env
+
+# Models & voices (downloaded on your machine)
+models/piper/*
+!models/piper/.gitkeep
+models/whisper/*
+!models/whisper/.gitkeep
+models/tts/*
+!models/tts/.gitkeep
+models/voices/*
+!models/voices/README.md
+!models/voices/.gitkeep
+
+# Generated caches
+friday/static/audio/
